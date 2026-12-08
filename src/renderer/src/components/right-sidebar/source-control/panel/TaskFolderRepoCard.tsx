@@ -13,6 +13,8 @@ import {
   getTaskFolderMemberDiff,
   type TaskFolderSourceControlRoute
 } from '@/runtime/source-control/git/runtime-task-folder-client'
+import { useAppStore } from '@/store'
+import { openMultiRepoFileChange } from '../listing/open-uncommitted-entry'
 
 type TaskFolderRepoCardProps = {
   route: TaskFolderSourceControlRoute
@@ -194,7 +196,18 @@ export function TaskFolderRepoCard({
                   <li key={change.path}>
                     <button
                       type="button"
-                      onClick={() => handleToggleFileDiff(change.path, change.untracked)}
+                      onClick={() => {
+                        if (route.target.kind === 'local') {
+                          openMultiRepoFileChange(
+                            useAppStore.getState(),
+                            route.worktreeId,
+                            repo,
+                            change
+                          )
+                          return
+                        }
+                        handleToggleFileDiff(change.path, change.untracked)
+                      }}
                       className={cn(
                         'flex w-full items-center gap-2 px-3 py-1 text-left transition-colors hover:bg-accent/60',
                         isDiffOpen && 'bg-accent/50'
